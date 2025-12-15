@@ -1,0 +1,39 @@
+[Unit]
+Description=EasyTier VPN Client
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/easytier
+EnvironmentFile=/opt/easytier/config/client.conf
+ExecStart=/usr/local/bin/easytier-core \
+    --network-name ${NETWORK_NAME} \
+    --network-secret ${NETWORK_SECRET} \
+    --peers ${PEERS} \
+    -l info
+
+# Restart configuration
+Restart=always
+RestartSec=10
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+# Security hardening
+NoNewPrivileges=false
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/easytier
+
+# Resource limits
+LimitNOFILE=65536
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=easytier-client
+
+[Install]
+WantedBy=multi-user.target
